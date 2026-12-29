@@ -259,7 +259,7 @@
       ]
     },
     "normalizer.py": {
-      "sha256": "b097b192040d7c5d37594debf429c765f53bce6c90c7e6d5405bb0ebc624ca44",
+      "sha256": "8d05a0a5cd751a52cabd813dfeead8c88a82fc5b356350d97a4eec372c038c93",
       "origin": "First-party implementation or refactor; no upstream normalizer code copied.",
       "license": "Apache-2.0",
       "sources": [

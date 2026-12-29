@@ -356,6 +356,8 @@ categories are supported by the Nynorsk profile with localized generated words.
 | `150`, `-5`, `10 000` | `hundre og femti`, `minus fem`, `ti tusen` |
 | `3,14`, `1,75` | `tre komma fjorten`, `en komma syttifem`; configurable decimal reading |
 | `kr 150,-`, `150 kr`, `NOK 1,01` | NOK amounts; the last includes `en krone og ett øre` |
+| `49,-`, `49,- pr. stk`, `150 kr pr. mnd` | A comma-dash amount is NOK; `pr.`/`per` before `stk` or `mnd` is spelled out |
+| `Svar STOPP til 2012` | SMS short code (after `Send`/`Svar`/`SMS` and a capitalized keyword): `tjue tolv`; five digits are read one by one |
 | `123.456,78 kr`, `5 kr 50 øre` | Dotted grouping in explicit NOK amounts; explicit kroner/øre fields |
 | `100 USD`, `EUR 12,50`, `GBP 1,01` | Norwegian foreign-currency readings and named minor units |
 | `USD 1,234.56`, `US$12.50` with `currency_locale="en-US"` | Explicit English-style monetary formatting; Norwegian speech |
