@@ -312,6 +312,37 @@ class NorwegianNormalizer:
         for pattern, category in self.currency_policy.rules():
             apply(pattern, category, self.currency_policy.render, flags=0)
 
+        # "49,-" is how a Norwegian price is written without "kr".
+        if self.currency_policy.locale == "nb-NO":
+            amount = rf"{SIGN}?(?:\d{{1,3}}(?:[ .\u00a0\u202f]\d{{3}})+|\d+),-"
+            not_in_range = rf"(?![\w,]|[{re.escape(DASH_CHARS)}])"
+            apply(rf"{LEFT}(?P<price>{amount}){not_in_range}", "currency",
+                  lambda m: self.currency_policy.amount_words(
+                      self.currency_policy.parse(m["price"], "NOK"), "NOK"))
+
+        per_unit = {"stk": "stykk", "mnd": "månad" if self.language == "nn" else "måned"}
+        apply(r"\b(?:pr\.|per)[ \t]*(?P<unit>stk|mnd)\b\.?", "measure",
+              lambda m: "per " + per_unit[m["unit"].lower()])
+
+        def short_code(match: re.Match) -> str:
+            code = match["code"]
+            words = partial(cardinal, language=self.language)
+            if len(code) == 5:
+                spoken = " ".join(words(int(digit)) for digit in code)
+            elif code.endswith("000"):
+                spoken = words(int(code))
+            elif code.endswith("00"):
+                spoken = words(int(code[:2])) + " hundre"
+            else:
+                spoken = " ".join(("null " if pair[0] == "0" else "") + words(int(pair))
+                                  for pair in (code[:2], code[2:]))
+            return match["cue"] + spoken
+
+        # An SMS short code: "Svar STOPP til 2012". The number must end the clause,
+        # so that "Send SMS til 4000 kunder" stays a count.
+        apply(r"\b(?P<cue>(?:[Ss]end|[Ss]var|SMS)[ \t]+[A-ZÆØÅ]{2,}[ \t]+til[ \t]+)(?P<code>\d{4,5})"
+              r"(?=[ \t]*(?:[.,!?;:)](?!\d)|$)|[ \t]+for[ \t]+å\b)", "short_code", short_code, flags=0)
+
         def telephone(match: re.Match) -> str:
             number = match["phone"]
             count = sum(ch.isdecimal() for ch in number)
